@@ -1,0 +1,192 @@
+/**
+ * FILE CÂN BẰNG GAME DUY NHẤT.
+ * Mọi con số ảnh hưởng tới độ khó / số kẹo / cảm giác điều khiển đều nằm ở đây.
+ * Sau khi sửa: chạy `npm test` (luật "luôn có đường né") và `npm run playtest` (tỷ lệ đạt mốc).
+ *
+ * Quy ước: thời gian tính bằng GIÂY, khoảng cách bằng MÉT, tốc độ m/s.
+ */
+
+/** Ô vật cản trong một hàng: `.` trống · `B` hộp gỗ · `N` người tuyết · `K` thanh kẹo gậy · `I` khối băng thấp */
+export type Cell = '.' | 'B' | 'N' | 'K' | 'I';
+export type DodgeAction = 'lane' | 'jump' | 'slide';
+export type PhaseId = 'easy' | 'hard' | 'expert';
+
+export interface PatternRow {
+  /** 3 ký tự: làn trái – giữa – phải. */
+  o: string;
+  /** 3 ký tự kẹo: `.` không có · `o` hàng kẹo thẳng · `a` vòng cung kẹo (nhảy để ăn trọn). */
+  c?: string;
+  /** Vị trí có thể đặt Huy hiệu MAYBI: `g` sát đất · `h` trên cao (phải nhảy). */
+  badge?: string;
+  /** Hệ số nhân khoảng cách tới hàng trước (mặc định 1). */
+  gap?: number;
+}
+
+export interface Pattern {
+  id: string;
+  phases: PhaseId[];
+  weight: number;
+  rows: PatternRow[];
+}
+
+export const GAME_CONFIG = {
+  /** Tăng số này mỗi lần đổi cân bằng: client cũ sẽ được yêu cầu tải lại trang thay vì bị server chấm lệch. */
+  version: 3,
+
+  run: {
+    durationSec: 30,
+    tickRate: 60,
+    turnsPerDay: 3,
+  },
+
+  /** Mốc kẹo → số hộp quà. */
+  milestones: [
+    { candies: 20, boxes: 1 },
+    { candies: 50, boxes: 2 },
+    { candies: 70, boxes: 3 },
+  ],
+
+  lanes: { width: 2.3 },
+
+  player: {
+    /** Tỷ lệ quãng đường còn lại đi được mỗi tick khi đổi làn (phản hồi tức thì, dừng êm). */
+    laneSmoothing: 0.26,
+    jumpSec: 0.68,
+    jumpHeight: 2.0,
+    slideSec: 0.62,
+    /** Vuốt xuống khi đang trên không: rơi nhanh rồi trượt. */
+    fastFallSpeed: 15,
+    /** Lệnh nhảy/trượt bấm sớm được nhớ trong khoảng này. */
+    inputBufferSec: 0.22,
+    halfWidth: 0.35,
+    halfDepth: 0.28,
+    centerY: 0.8,
+    slideCenterY: 0.45,
+  },
+
+  /** Tốc độ mục tiêu theo số kẹo đã gom trong lượt. */
+  speed: {
+    start: 12,
+    easy: 14,
+    hard: 17.5,
+    expert: 20,
+    /** Gia tốc tiến tới tốc độ mục tiêu (m/s mỗi giây). */
+    accel: 1.5,
+  },
+  phaseAt: { hard: 20, expert: 50 },
+
+  collision: {
+    /** Số mạng (trái tim) mỗi lượt. Mỗi va chạm mất 1 mạng, hết mạng là thua và phải chơi lại. 0 = không giới hạn. */
+    lives: 3 as number,
+    /** Hết mạng thì kẹo của lượt đó: false = không được tính · true = vẫn được tính vào mốc mở hộp. TODO(MAYBI) */
+    keepCandiesOnDeath: false as boolean,
+    /** Còn mạng: chạy chậm lại một nhịp rồi bất tử ngắn để không mất hai mạng liền nhau. */
+    slowFactor: 0.45,
+    slowSec: 0.8,
+    invulnerableSec: 1.3,
+  },
+
+  /** Cách né + kích thước va chạm (đã thu nhỏ hơn hình vẽ một chút để dễ chịu với người chơi). */
+  obstacles: {
+    B: { name: 'Hộp gỗ lớn', dodge: 'lane', halfWidth: 0.75, halfDepth: 0.75, height: 2.1 },
+    N: { name: 'Người tuyết', dodge: 'lane', halfWidth: 0.7, halfDepth: 0.6, height: 2.3 },
+    K: { name: 'Thanh chắn kẹo gậy', dodge: 'slide', halfWidth: 0.85, halfDepth: 0.2, height: 2.0 },
+    I: { name: 'Khối băng thấp', dodge: 'jump', halfWidth: 0.8, halfDepth: 0.5, height: 0.6 },
+  } satisfies Record<
+    Exclude<Cell, '.'>,
+    { name: string; dodge: DodgeAction; halfWidth: number; halfDepth: number; height: number }
+  >,
+
+  candy: {
+    value: 1,
+    pickupX: 0.95,
+    pickupY: 1.15,
+    pickupZ: 0.75,
+    height: 0.8,
+  },
+
+  badge: {
+    value: 10,
+    /** Xác suất đặt huy hiệu khi gặp một vị trí phù hợp. */
+    chance: 0.8,
+    minGapSec: 9,
+    firstAfterSec: 6,
+    maxPerRun: 2,
+    /** Độ cao huy hiệu loại phải nhảy. */
+    highY: 2.75,
+    pickupX: 1.0,
+    pickupY: 1.2,
+    pickupZ: 0.9,
+  },
+
+  spawner: {
+    /** Sinh đường chạy trước mặt người chơi bao xa. */
+    aheadM: 92,
+    /** Đoạn trống đầu lượt để người chơi vào nhịp. */
+    leadInSec: 1.2,
+    /** Khoảng cách giữa hai hàng, tính theo GIÂY để giữ đúng khi tăng tốc. */
+    rowGapSec: { easy: 1.25, hard: 1.0, expert: 0.9 } as Record<PhaseId, number>,
+    /** Nghỉ thêm giữa hai cụm. */
+    chunkGapSec: { easy: 0.25, hard: 0.15, expert: 0.1 } as Record<PhaseId, number>,
+    candiesPerLine: { easy: 4, hard: 4, expert: 4 } as Record<PhaseId, number>,
+    /** Tỷ lệ hàng có kẹo, rải đều (không ngẫu nhiên) để lượt nào cũng có lượng kẹo tương đương. */
+    lineRate: { easy: 1, hard: 0.7, expert: 0.7 } as Record<PhaseId, number>,
+    candySpacingSec: 0.15,
+    /** Cụm dạy thao tác, luôn xuất hiện theo thứ tự này ở đầu lượt. */
+    intro: ['intro-line', 'intro-side', 'intro-jump', 'intro-slide'],
+    maxRetries: 12,
+    fallback: 'breather',
+  },
+
+  /** Tham số cho hàm kiểm tra "luôn có đường né" – tính theo khả năng của người chơi bình thường. */
+  safety: {
+    /** Thời gian tối thiểu giữa hai hàng vật cản, kể cả khi người chơi vừa được tăng tốc. */
+    minReactionSec: 0.78,
+    laneStepSec: 0.3,
+    jumpToJumpSec: 0.72,
+    jumpToSlideSec: 0.5,
+    slideToJumpSec: 0.4,
+    slideToSlideSec: 0.3,
+  },
+
+  input: {
+    /** Nhận vuốt ngay khi ngón tay đi quá ngưỡng này (px CSS), không đợi nhấc tay. */
+    swipeThresholdPx: 22,
+  },
+
+  /** Thư viện cụm vật cản. Trái/phải được lật gương ngẫu nhiên khi ghép. */
+  patterns: [
+    // ---- Dạy thao tác ----
+    { id: 'intro-line', phases: [], weight: 0, rows: [{ o: '...', c: '.o.' }, { o: '...', c: '.o.', gap: 0.55 }] },
+    { id: 'intro-side', phases: [], weight: 0, rows: [{ o: '.B.', c: 'o..' }, { o: '...', c: 'o..', gap: 0.6 }] },
+    { id: 'intro-jump', phases: [], weight: 0, rows: [{ o: '.I.', c: 'oao' }, { o: '...', c: '.o.', gap: 0.7 }] },
+    { id: 'intro-slide', phases: [], weight: 0, rows: [{ o: '.K.', c: 'ooo' }, { o: '...', c: '.o.', gap: 0.7 }] },
+
+    // ---- Dự phòng: luôn an toàn ----
+    { id: 'breather', phases: ['easy', 'hard', 'expert'], weight: 0.7, rows: [{ o: '...', c: 'o..', badge: '..g' }] },
+
+    // ---- Dễ: thưa, nhiều kẹo ----
+    { id: 'e-single-crate', phases: ['easy'], weight: 3, rows: [{ o: 'B..', c: '.o.', badge: '..g' }, { o: '...', c: '.oo' }] },
+    { id: 'e-snowman', phases: ['easy'], weight: 3, rows: [{ o: '.N.', c: 'o.o' }, { o: '...', c: 'o.o', gap: 0.6 }] },
+    { id: 'e-ice', phases: ['easy', 'hard'], weight: 2, rows: [{ o: 'I..', c: 'ao.' }, { o: '...', c: '.o.', badge: 'h..', gap: 0.9 }] },
+    { id: 'e-bar', phases: ['easy'], weight: 2, rows: [{ o: '..K', c: '.oo' }, { o: '...', c: '.o.', gap: 0.8 }] },
+    { id: 'e-two', phases: ['easy'], weight: 2, rows: [{ o: 'N.B', c: '.o.' }, { o: '...', c: '.o.', badge: 'g..', gap: 0.7 }] },
+
+    // ---- Khó: sau mốc 20 ----
+    { id: 'h-door', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'B.B', c: '.o.' }, { o: '.N.', c: 'o..', badge: '..g' }] },
+    { id: 'h-zigzag', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'BN.', c: '..o' }, { o: '..B', c: '.o.' }, { o: '.I.', c: 'a..', badge: '..g' }] },
+    { id: 'h-jump-slide', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'BIB', c: '.a.' }, { o: 'N.K', c: '..o' }] },
+    { id: 'h-slide-gate', phases: ['hard', 'expert'], weight: 2.5, rows: [{ o: 'KBK', c: 'o..' }, { o: '...', c: '..o', badge: 'h..' }] },
+    { id: 'h-ice-row', phases: ['hard', 'expert'], weight: 2.5, rows: [{ o: 'III', c: 'a..' }, { o: '.B.', c: '..o' }] },
+    { id: 'h-side-treat', phases: ['hard'], weight: 2, rows: [{ o: '.B.', c: 'o..' }, { o: 'I.N', c: 'a..' }] },
+    { id: 'h-empty-run', phases: ['hard', 'expert'], weight: 1.5, rows: [{ o: 'N..', c: '.o.' }, { o: '...', c: '..o', badge: 'h..' }] },
+
+    // ---- Thử thách: sau mốc 50 ----
+    { id: 'x-slalom', phases: ['expert'], weight: 3, rows: [{ o: '.BB', c: 'o..' }, { o: 'B.N', c: '.o.' }, { o: 'NB.', c: '..o' }] },
+    { id: 'x-bars', phases: ['expert'], weight: 2.5, rows: [{ o: 'KKB', c: 'o..' }, { o: 'BII', c: '..a' }] },
+    { id: 'x-bait', phases: ['expert'], weight: 2.5, rows: [{ o: 'N.B', c: '.o.' }, { o: 'IBK', c: 'a..', badge: '..g' }] },
+    { id: 'x-wall', phases: ['expert'], weight: 2, rows: [{ o: 'BKB', c: '.o.' }, { o: '.N.', c: 'o..' }, { o: 'III', c: '..a' }] },
+  ] as Pattern[],
+};
+
+export type GameConfig = typeof GAME_CONFIG;

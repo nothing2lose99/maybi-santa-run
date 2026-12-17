@@ -1,0 +1,15 @@
+Thả ảnh sản phẩm vào thư mục này, đặt tên đúng theo mã bên dưới (ví dụ gift-01.jpg).
+Đuôi file: jpg, png, webp hoặc avif. Nên dùng ảnh dọc tỉ lệ 3:4, khoảng 600x800, dưới 150 KB.
+
+gift-01  Đầm voan cổ V phối bèo dáng midi
+gift-02  Đầm hai dây ôm phối voan
+gift-03  Đầm ôm cổ vuông tay phối voan dáng mini
+gift-04  Đầm voan nhún kiểu sát nách dáng midi
+gift-05  Đầm ôm voan cổ yếm dáng maxi
+gift-06  Đầm xòe tafta phối voan kem tay bí dáng midi
+gift-07  Đầm tầng xòe voan hoa cổ V
+gift-08  Đầm xòe nhún eo voan tay nhún xòe
+gift-09  Đầm mini voan tay ngắn
+gift-10  Đầm mini voan hoa
+gift-11  Đầm midi ôm voan cát phối nhún trang trí
+gift-12  Đầm yếm xòe voan in họa tiết tùng bèo kiểu

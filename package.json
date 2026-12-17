@@ -1,0 +1,37 @@
+{
+  "name": "maybi-santa-run",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:http": "vite --mode http",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "preview": "vite preview",
+    "server": "node --env-file-if-exists=.env.server.local server/index.ts",
+    "sheet:check": "node --env-file-if-exists=.env.server.local tools/check-sheet.ts",
+    "test": "node tools/test.ts",
+    "typecheck": "tsc --noEmit",
+    "playtest": "node tools/playtest.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "express": "^5.3.0",
+    "preact": "^11.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

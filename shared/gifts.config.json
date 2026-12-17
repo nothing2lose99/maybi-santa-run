@@ -1,0 +1,137 @@
+{
+  "_note": "image: URL ảnh · productUrl: link sản phẩm · variants: [{id,label,quantity}] · quantity: số (dùng khi không có variants) · weight: số. Khi còn TODO(MAYBI): ảnh dùng tranh minh hoạ demo, tồn kho coi như không giới hạn, weight = mặc định. briefUrl là link có sẵn trong brief trang 19-20, dùng tạm cho tới khi có productUrl.",
+  "gifts": [
+    {
+      "id": "gift-01",
+      "name": "Đầm voan cổ V phối bèo dáng midi",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-voan-co-v-phoi-beo-dang-midi",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-02",
+      "name": "Đầm hai dây ôm phối voan",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-hai-day-om-phoi-voan",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-03",
+      "name": "Đầm ôm cổ vuông tay phối voan dáng mini",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-om-co-vuong-tay-phoi-voan-dang-mini",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-04",
+      "name": "Đầm voan nhún kiểu sát nách dáng midi",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-voan-nhun-kieu-sat-nach-dang-midi",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-05",
+      "name": "Đầm ôm voan cổ yếm dáng maxi",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-om-voan-co-yem-dang-maxi",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-06",
+      "name": "Đầm xòe tafta phối voan kem tay bí dáng midi",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-xoe-tafta-phoi-voan-kem-tay-bi-dang-midi",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-07",
+      "name": "Đầm tầng xòe voan hoa cổ V",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-tang-xoe-voan-hoa-co-v",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-08",
+      "name": "Đầm xòe nhún eo voan tay nhún xòe",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-xoe-nhun-eo-voan-tay-nhun-xoe",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-09",
+      "name": "Đầm mini voan tay ngắn",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-mini-voan-tay-ngan",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-10",
+      "name": "Đầm mini voan hoa",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-mini-voan-hoa",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-11",
+      "name": "Đầm midi ôm voan cát phối nhún trang trí",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-midi-om-voan-cat-phoi-nhun-trang-tri",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    },
+    {
+      "id": "gift-12",
+      "name": "Đầm yếm xòe voan in họa tiết tùng bèo kiểu",
+      "enabled": true,
+      "image": "TODO(MAYBI)",
+      "productUrl": "TODO(MAYBI)",
+      "briefUrl": "https://maybi.com/products/dam-yem-xoe-voan-in-hoa-tiet-tung-beo-kieu",
+      "variants": "TODO(MAYBI)",
+      "quantity": "TODO(MAYBI)",
+      "weight": "TODO(MAYBI)"
+    }
+  ]
+}

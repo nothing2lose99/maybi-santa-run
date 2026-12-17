@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ví dụ nhúng Santa Run vào trang có sẵn</title>
+    <!-- Cách 1: nhúng thẳng bằng <div>. Đổi /santa-run/ thành nơi đặt thư mục dist. -->
+    <link rel="stylesheet" href="/santa-run/santa-run.css" />
+    <style>
+      body { margin: 0; font-family: sans-serif; }
+      #santa-run { height: min(820px, 92svh); }
+    </style>
+  </head>
+  <body>
+    <h1>Trang của MAYBI</h1>
+    <div id="santa-run" data-api="https://game.example.com/api"></div>
+    <script type="module" src="/santa-run/santa-run.js"></script>
+
+    <!-- Cách 2: nhúng bằng iframe (tách biệt hoàn toàn CSS/JS với website):
+    <iframe src="https://game.example.com/" title="Santa's Christmas Run" allow="autoplay; vibrate; clipboard-write"
+            style="width:100%;height:min(820px,92svh);border:0"></iframe>
+    -->
+  </body>
+</html>
