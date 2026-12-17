@@ -30,6 +30,12 @@ Mở cùng địa chỉ bằng điện thoại chung Wi-Fi (Vite in sẵn địa
 
 Thêm `?debug=1` vào địa chỉ: xem FPS, khung hình chậm nhất, số kẹo đã sinh, tốc độ; bật bot tự chạy. Ở bản demo có thêm nút giả lập lượt 13/35/54/72 kẹo, giả lập hết hàng và reset lượt/ngày.
 
+## Đưa bản demo lên GitHub Pages
+
+Trong repo: **Settings → Pages → Source: GitHub Actions**. Mỗi lần push lên `main`, `.github/workflows/deploy.yml` tự test, build và đăng game.
+
+GitHub Pages không chạy được server, nên bản này không lưu họ tên, SĐT sang Google Sheet và số lượt chơi chỉ nằm trong trình duyệt của khách.
+
 ## Nhúng vào website MAYBI
 
 Chạy `npm run build` rồi đặt thư mục `dist/` lên hosting hoặc CDN.
