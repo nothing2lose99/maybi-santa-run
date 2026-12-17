@@ -30,6 +30,9 @@ const BUFFER_TICKS = ticks(C.player.inputBufferSec);
 const SLOW_TICKS = ticks(C.collision.slowSec);
 const INVULN_TICKS = ticks(C.collision.invulnerableSec);
 
+/** Các làn trong cùng hàng được xếp lần lượt nên kẹo không sắp đúng theo quãng đường: phải nhìn xa hơn một hàng kẹo dài nhất. */
+const CANDY_SCAN_M = Math.max(...(['easy', 'hard', 'expert'] as const).map((p) => (C.spawner.candiesPerLine[p] - 1) * C.spawner.candySpacingSec * C.speed[p])) + 2;
+
 export const laneX = (lane: number): number => (lane - 1) * C.lanes.width;
 
 /**
@@ -178,8 +181,7 @@ export class RunSim {
     while (this.cHead < candies.length && candies[this.cHead].d < this.dist - 1.5) this.cHead++;
     for (let i = this.cHead; i < candies.length; i++) {
       const c = candies[i];
-      // Kẹo các làn trong cùng hàng xen kẽ nhau (một hàng dài tối đa ~6 m) nên phải nhìn xa hơn mới được dừng.
-      if (c.d > this.dist + 8) break;
+      if (c.d > this.dist + CANDY_SCAN_M) break;
       if (c.taken || Math.abs(c.d - this.dist) > C.candy.pickupZ) continue;
       if (Math.abs(laneX(c.lane) - this.x) > C.candy.pickupX || Math.abs(c.y - cy) > C.candy.pickupY) continue;
       c.taken = true;

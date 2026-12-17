@@ -3,6 +3,7 @@
  * Báo cáo tỷ lệ đạt 20/50/70 kẹo của người chơi giả lập ở lượt đầu.
  */
 import { GAME_CONFIG } from '../shared/game.config.ts';
+import { boxesForCandies } from '../shared/rules.ts';
 import { createRng } from '../shared/rng.ts';
 import { PERFECT_BOT, playWithBot, randomFirstTimer } from '../shared/sim/bot.ts';
 
@@ -44,6 +45,8 @@ for (const m of GAME_CONFIG.milestones) {
   const n = (a: number[]): string => pct(a.filter((s) => s >= m.candies).length);
   console.log(`  Đạt ${m.candies} kẹo (${m.boxes} hộp):  lượt đầu ${n(scores)} · tốt nhất trong ${GAME_CONFIG.run.turnsPerDay} lượt ${n(best3)}`);
 }
+const share = [0, 1, 2, 3].map((b) => pct(best3.filter((s) => boxesForCandies(s) === b).length).trim());
+console.log(`\n  Số quà mỗi người trong ngày:  0 quà ${share[0]} · 1 quà ${share[1]} · 2 quà ${share[2]} · 3 quà ${share[3]}  (mục tiêu 95% · 4% · 1%)`);
 console.log(`\n  Kẹo/lượt     TB ${avg(scores)} · P5 ${at(sorted, 0.05)} · P50 ${at(sorted, 0.5)} · P95 ${at(sorted, 0.95)} · max ${at(sorted, 1)}`);
 console.log(`  Va chạm/lượt TB ${avg(hits)} · Huy hiệu/lượt TB ${avg(badges)}`);
 console.log(`  Kẹo sinh ra  TB ${avg(spawned)} viên · có thể gom (gồm huy hiệu) min ${Math.min(...collectible)}, TB ${avg(collectible)}`);

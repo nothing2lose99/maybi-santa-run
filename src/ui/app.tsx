@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { GAME_CONFIG } from '../../shared/game.config.ts';
 import { GameError, type ClaimType, type ClaimView, type DayState, type FinishRunInput, type OutOfStockDetails } from '../../shared/types.ts';
 import type { InputLog } from '../../shared/sim/run-sim.ts';
 import { createApi, type GameApi } from '../api/index.ts';
@@ -15,7 +16,7 @@ type Screen =
   | { id: 'loading' } | { id: 'fatal'; message: string }
   | { id: 'start' } | { id: 'tutorial'; first: boolean } | { id: 'run' }
   | { id: 'saving' } | { id: 'saveError'; message: string; canRetry: boolean }
-  | { id: 'dead'; collected: number } | { id: 'result'; run: number } | { id: 'boxes'; run: number | null; added: number }
+  | { id: 'dead'; collected: number } | { id: 'result'; run: number } | { id: 'boxes'; added: number }
   | { id: 'form'; type: ClaimType } | { id: 'stock'; details: OutOfStockDetails }
   | { id: 'success'; claim: ClaimView; foreign: boolean };
 
@@ -77,8 +78,26 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
   useEffect(() => {
     hud.current = new Hud(() => setPaused(true));
     hudHost.current!.appendChild(hud.current.el);
+    audio.init();
     void boot();
     return () => engine.current?.dispose();
+  }, []);
+
+  // ---------------------------------------------------------------- nhạc màn mở đầu
+  useEffect(() => {
+    // Mở hướng dẫn từ màn mở đầu thì nhạc vẫn chạy tiếp
+    if (screen.id === 'start' || (screen.id === 'tutorial' && !screen.first)) audio.startMusic('menu');
+    else audio.stopMusic();
+  }, [screen]);
+
+  // Trình duyệt chặn tiếng cho tới lần chạm đầu tiên: chạm vào bất kỳ đâu là nhạc bắt đầu.
+  // Dùng touchend/click vì iOS không tính pointerdown là thao tác cho phép phát tiếng.
+  useEffect(() => {
+    const events = ['touchend', 'click', 'keydown'] as const;
+    const unlock = (): void => { if (audio.unlocked) off(); else audio.unlock(); };
+    const off = (): void => events.forEach((e) => window.removeEventListener(e, unlock, true));
+    events.forEach((e) => window.addEventListener(e, unlock, true));
+    return off;
   }, []);
 
   // ---------------------------------------------------------------- tạm dừng
@@ -124,7 +143,7 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
       pendingFinish.current = null;
       setState(r.state);
       if (deadWith !== null) setScreen({ id: 'dead', collected: deadWith });
-      else setScreen(!r.state.claim && r.state.boxes.length > 0 ? { id: 'boxes', run: r.candies, added: r.newBoxes } : { id: 'result', run: r.candies });
+      else setScreen(!r.state.claim && r.state.boxes.length > 0 ? { id: 'boxes', added: r.newBoxes } : { id: 'result', run: r.candies });
     } catch (e) {
       const canRetry = !(e instanceof GameError) || ['NETWORK', 'SERVER', 'RATE_LIMITED'].includes(e.code);
       setScreen({ id: 'saveError', message: errorText(e), canRetry });
@@ -166,7 +185,7 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
       }
       while (pausedRef.current) await wait(120);
       hud.current.bigText(vi.hud.go, 700);
-      audio.startMusic();
+      audio.startMusic('run');
       engine.current.go();
     } catch (e) {
       setNotice(errorText(e));
@@ -184,6 +203,12 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
     if (load<boolean>('tutorial-seen')) void startRun();
     else setScreen({ id: 'tutorial', first: true });
   };
+  const playFromStart = (): void => {
+    audio.unlock();
+    audio.stopMusic();
+    audio.playButton();
+    play();
+  };
   const home = (): void => {
     engine.current.toMenu();
     setScreen({ id: 'start' });
@@ -193,12 +218,13 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
   // ---------------------------------------------------------------- khui và chốt
   const openBox = async (i: number): Promise<void> => {
     audio.unlock();
+    audio.unbox();
     try {
       const [r] = await Promise.all([api.current.openBox(state!.day, i), wait(750)]);
-      audio.openBox();
+      audio.giftAppear();
       engine.current.cheer();
       setState(r.state);
-    } catch (e) { setNotice(errorText(e)); }
+    } catch (e) { audio.stopUnbox(); setNotice(errorText(e)); }
   };
 
   const claim = async (type: ClaimType, v: FormValues, replacements?: Record<number, string>): Promise<void> => {
@@ -220,7 +246,7 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
     }
   };
   const toForm = (type: ClaimType): void => { setFormError(null); setScreen({ id: 'form', type }); };
-  const backToBoxes = (): void => setScreen({ id: 'boxes', run: null, added: 0 });
+  const backToBoxes = (): void => setScreen({ id: 'boxes', added: 0 });
 
   // Hỏi lại trạng thái gửi mã cho tới khi kênh gửi báo thành công
   const pendingVoucher = screen.id === 'success' && !screen.foreign && screen.claim.voucherStatus === 'pending';
@@ -237,6 +263,11 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
 
   const toggleSound = (): void => { audio.unlock(); audio.setMuted(!muted); setMuted(!muted); };
   const showClaim = (): void => setScreen({ id: 'success', claim: state!.claim!, foreign: false });
+  const showGifts = (): void => {
+    if (state!.claim) showClaim();
+    else if (state!.boxes.length > 0) backToBoxes();
+    else setNotice(vi.start.noGifts(GAME_CONFIG.milestones[0].candies));
+  };
 
   // ---------------------------------------------------------------- hiển thị
   const s = screen;
@@ -244,11 +275,11 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
     <div class={`sr-stage s-${s.id}`}>
       <div class="sr-view" ref={host} />
       <div ref={hudHost} />
-      {state && s.id === 'start' && <StartScreen state={state} busy={busy} onPlay={play} onHowTo={() => setScreen({ id: 'tutorial', first: false })} onBoxes={backToBoxes} onClaim={showClaim} />}
+      {state && s.id === 'start' && <StartScreen state={state} busy={busy} onPlay={playFromStart} onHowTo={() => setScreen({ id: 'tutorial', first: false })} onGifts={showGifts} />}
       {s.id === 'tutorial' && <Tutorial first={s.first} busy={busy} onDone={() => { if (!s.first) { setScreen({ id: 'start' }); return; } save('tutorial-seen', true); void startRun(); }} />}
       {state && s.id === 'dead' && <DeadPopup state={state} collected={s.collected} busy={busy} onPlay={play} onBoxes={backToBoxes} onHome={home} />}
       {state && s.id === 'result' && <ResultScreen state={state} run={s.run} busy={busy} onPlay={play} onHome={home} onClaim={showClaim} />}
-      {state && s.id === 'boxes' && <BoxesScreen state={state} run={s.run} added={s.added} busy={busy} onOpen={openBox} onPlay={play} onClaim={toForm} onHome={home} />}
+      {state && s.id === 'boxes' && <BoxesScreen state={state} added={s.added} busy={busy} onOpen={openBox} onPlay={play} onClaim={toForm} onHome={home} />}
       {s.id === 'form' && <ClaimForm key={s.type} type={s.type} initial={form.current} sending={busy} error={formError} onSubmit={(v) => void claim(s.type, v)} onBack={backToBoxes} />}
       {state && s.id === 'stock' && <StockScreen state={state} details={s.details} sending={busy} error={formError} onConfirm={(r) => void claim('gift', form.current, r)} onVoucher={() => toForm('voucher')} onBack={() => toForm('gift')} />}
       {state && s.id === 'success' && <SuccessScreen claim={s.claim} foreign={s.foreign} state={state} busy={busy} onPlay={play} onHome={home} onOtherPhone={() => { claimKey.current = randomId(); form.current = { ...form.current, phone: '' }; toForm(s.claim.type); }} />}

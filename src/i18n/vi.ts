@@ -2,7 +2,7 @@ import type { ErrorCode } from '../../shared/types.ts';
 
 /** Toàn bộ chữ hiển thị cho người chơi. */
 export const vi = {
-  title: { top: "Santa's", main: 'Christmas Run', by: 'MAYBI' },
+  title: { top: 'Santa', main: 'Gom Kẹo', by: 'MAYBI' },
   loading: 'Đang chuẩn bị đường tuyết…',
   loadFailed: 'Chưa tải được game. Kiểm tra kết nối rồi thử lại nhé.',
   noWebgl: 'Trình duyệt này chưa hỗ trợ đồ hoạ 3D. Bạn hãy mở bằng Chrome hoặc Safari bản mới nhé.',
@@ -10,14 +10,15 @@ export const vi = {
   reload: 'Tải lại trang',
 
   start: {
-    play: 'Chơi ngay',
+    play: 'CHƠI NGAY',
     turnsLeft: (n: number, total: number) => `Còn ${n}/${total} lượt hôm nay`,
-    noTurns: 'Bạn đã dùng hết lượt hôm nay. Hẹn gặp lại vào ngày mai!',
+    turnsLabel: 'Số lượt còn hôm nay',
+    noTurns: 'Hết lượt mất rồi! Hẹn bạn ngày mai nhé~',
     myBoxes: (n: number) => `Xem ${n} hộp quà của bạn`,
-    best: (n: number) => `Cao nhất hôm nay: ${n} kẹo`,
-    claimed: 'Phần thưởng hôm nay đã được chốt',
     viewClaim: 'Xem phần thưởng đã chốt',
-    howTo: 'Cách chơi',
+    howTo: 'Hướng dẫn',
+    viewGifts: 'Xem quà',
+    noGifts: (n: number) => `Bạn chưa có hộp quà nào. Gom đủ ${n} kẹo để mở hộp đầu tiên nhé!`,
   },
 
   tutorial: {
@@ -30,7 +31,7 @@ export const vi = {
     slideNote: 'Dưới thanh kẹo gậy',
     badge: 'Huy hiệu MAYBI cộng ngay 10 kẹo',
     lives: (n: number) => `Bạn có ${n} mạng`,
-    livesNote: (n: number) => `Chạm ${n} vật cản là phải chơi lại`,
+    livesNote: (n: number) => `Chạm ${n} vật cản là kết thúc lượt`,
     keys: 'Trên máy tính: dùng phím mũi tên hoặc W A S D',
     go: 'Bắt đầu chạy',
     close: 'Đã hiểu',
@@ -65,12 +66,10 @@ export const vi = {
     saving: 'Đang chốt kết quả…',
     missTitle: (n: number) => `Còn thiếu ${n} kẹo nữa!`,
     missNote: 'Gom đủ 20 kẹo để mở hộp quà đầu tiên.',
-    thisRun: (n: number) => `Lượt này ${n} kẹo`,
-    candies: (n: number) => `${n} kẹo`,
     best: (n: number) => `Cao nhất hôm nay ${n} kẹo`,
     turns: (n: number) => (n > 0 ? `Còn ${n} lượt hôm nay` : 'Đã hết lượt hôm nay'),
     playAgain: 'Chơi lại',
-    home: 'Về màn chính',
+    home: 'Về trang chính',
     claimedTitle: 'Phần thưởng hôm nay đã được chốt',
     claimedNote: 'Bạn vẫn có thể chơi cho vui, phần thưởng đã chốt giữ nguyên.',
   },
@@ -82,17 +81,17 @@ export const vi = {
     opening: 'Đang khui…',
     hint: 'Chạm từng hộp để xem phần quà bên trong.',
     playMore: 'Chơi tiếp để nâng mốc',
-    doneTitle: (n: number) => `Bạn đã mở ${n} phần quà!`,
-    claimGift: 'Nhận quà',
-    claimVoucher: 'Đổi sang voucher 50K',
-    giftList: 'Danh sách quà tặng trên maybi.com',
+    doneTitle: (n: number) => `BẠN ĐÃ NHẬN ${n} QUÀ!`,
+    claimGift: 'NHẬN QUÀ',
+    claimVoucher: 'ĐỔI VOUCHER',
+    giftList: 'Xem danh sách quà tặng',
     view: 'Xem sản phẩm',
     demoArt: 'Minh hoạ',
   },
 
   form: {
-    giftTitle: 'Nhận quà',
-    giftIntro: 'MAYBI gửi quà kèm đơn hàng đủ điều kiện. Hãy dùng cùng số điện thoại khi đặt hàng.',
+    giftTitle: 'CHÚC MỪNG BẠN IU~',
+    giftIntro: 'Quà tặng sẽ được gửi kèm đơn hàng. Nhập đầy đủ thông tin của bạn để lưu lại quà tặng nhé!',
     giftTerms: 'Xem điều kiện nhận quà',
     giftSubmit: 'Xác nhận nhận quà',
     voucherTitle: 'Đổi sang voucher 50K',
@@ -120,7 +119,7 @@ export const vi = {
   },
 
   success: {
-    gift: 'Đã ghi nhận quà',
+    gift: 'ĐÃ GHI NHẬN QUÀ TẶNG',
     voucherShown: 'Voucher 50K của bạn',
     codeLabel: 'Mã voucher',
     copy: 'Sao chép mã',
@@ -137,8 +136,8 @@ export const vi = {
     voucherFailedNote: (phone: string) => `Kênh gửi đang gặp lỗi. MAYBI sẽ gửi lại đúng mã này tới số ${phone}.`,
     already: 'Số điện thoại này đã chốt thưởng hôm nay. Đây là lựa chọn đã lưu:',
     otherPhone: 'Dùng số điện thoại khác',
-    playMore: 'Chơi tiếp cho vui',
-    shop: 'Mua sắm tại maybi.com',
+    playMore: 'CHƠI TIẾP CHO VUI~',
+    shop: 'KHÁM PHÁ ƯU ĐÃI KHÁC',
   },
 
   errors: {
@@ -152,7 +151,7 @@ export const vi = {
     INVALID_NAME: 'Bạn chưa nhập họ và tên.',
     INVALID_PHONE: 'Số điện thoại chưa đúng.',
     OUT_OF_STOCK: 'Có mẫu vừa hết hàng.',
-    VOUCHER_UNAVAILABLE: 'Voucher tạm hết. Bạn thử lại sau ít phút hoặc chọn Nhận quà nhé.',
+    VOUCHER_UNAVAILABLE: 'Voucher tạm hết. Bạn thử lại sau ít phút hoặc chọn NHẬN QUÀ nhé.',
     RATE_LIMITED: 'Bạn thao tác hơi nhanh. Chờ một phút rồi thử lại nhé.',
     BAD_REQUEST: 'Có lỗi xảy ra. Bạn tải lại trang rồi thử lại nhé.',
     NETWORK: 'Mất kết nối mạng. Kết quả của bạn vẫn được giữ, hãy thử lại.',

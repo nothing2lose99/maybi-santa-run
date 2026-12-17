@@ -29,9 +29,14 @@ export interface Pattern {
   rows: PatternRow[];
 }
 
+/**
+ * Mục tiêu phân bổ quà MAYBI đặt ra, tính theo kết quả cao nhất trong ngày của mỗi người chơi:
+ * 95% được 1 quà · 4% được 2 quà · 1% được 3 quà.
+ * Cách đạt: đoạn dạy thao tác đủ kẹo cho mốc 20 → sau đó đường dày vật cản và ít kẹo → gần mốc 50 kẹo rải dày trở lại.
+ */
 export const GAME_CONFIG = {
   /** Tăng số này mỗi lần đổi cân bằng: client cũ sẽ được yêu cầu tải lại trang thay vì bị server chấm lệch. */
-  version: 3,
+  version: 4,
 
   run: {
     durationSec: 30,
@@ -66,20 +71,25 @@ export const GAME_CONFIG = {
 
   /** Tốc độ mục tiêu theo số kẹo đã gom trong lượt. */
   speed: {
-    start: 12,
-    easy: 14,
-    hard: 17.5,
-    expert: 20,
+    start: 15,
+    easy: 17,
+    hard: 21,
+    expert: 24,
     /** Gia tốc tiến tới tốc độ mục tiêu (m/s mỗi giây). */
-    accel: 1.5,
+    accel: 2,
   },
-  phaseAt: { hard: 20, expert: 50 },
+  /**
+   * Số kẹo để chuyển độ khó. Đặt thấp hơn mốc quà vì đường được sinh trước mặt khoảng 4–5 giây.
+   * `expert` ảnh hưởng mạnh nhất tới tỷ lệ 3 quà: chỉ lệch 1 kẹo là tỷ lệ này đổi hẳn.
+   */
+  phaseAt: { hard: 12, expert: 46 },
 
   collision: {
-    /** Số mạng (trái tim) mỗi lượt. Mỗi va chạm mất 1 mạng, hết mạng là thua và phải chơi lại. 0 = không giới hạn. */
+    /** Số mạng (trái tim) mỗi lượt. Mỗi va chạm mất 1 mạng, hết mạng là kết thúc lượt. 0 = không giới hạn. */
     lives: 3 as number,
-    /** Hết mạng thì kẹo của lượt đó: false = không được tính · true = vẫn được tính vào mốc mở hộp. TODO(MAYBI) */
-    keepCandiesOnDeath: false as boolean,
+    /** Hết mạng thì kẹo của lượt đó: false = không được tính · true = vẫn được tính vào mốc mở hộp.
+     * Phải là true thì mới đạt mục tiêu "gần như ai cũng có 1 quà" (để false: rất nhiều người về tay không). */
+    keepCandiesOnDeath: true as boolean,
     /** Còn mạng: chạy chậm lại một nhịp rồi bất tử ngắn để không mất hai mạng liền nhau. */
     slowFactor: 0.45,
     slowSec: 0.8,
@@ -108,10 +118,10 @@ export const GAME_CONFIG = {
   badge: {
     value: 10,
     /** Xác suất đặt huy hiệu khi gặp một vị trí phù hợp. */
-    chance: 0.8,
-    minGapSec: 9,
+    chance: 0.4,
+    minGapSec: 6,
     firstAfterSec: 6,
-    maxPerRun: 2,
+    maxPerRun: 1,
     /** Độ cao huy hiệu loại phải nhảy. */
     highY: 2.75,
     pickupX: 1.0,
@@ -125,12 +135,12 @@ export const GAME_CONFIG = {
     /** Đoạn trống đầu lượt để người chơi vào nhịp. */
     leadInSec: 1.2,
     /** Khoảng cách giữa hai hàng, tính theo GIÂY để giữ đúng khi tăng tốc. */
-    rowGapSec: { easy: 1.25, hard: 1.0, expert: 0.9 } as Record<PhaseId, number>,
+    rowGapSec: { easy: 1.2, hard: 0.7, expert: 0.7 } as Record<PhaseId, number>,
     /** Nghỉ thêm giữa hai cụm. */
-    chunkGapSec: { easy: 0.25, hard: 0.15, expert: 0.1 } as Record<PhaseId, number>,
-    candiesPerLine: { easy: 4, hard: 4, expert: 4 } as Record<PhaseId, number>,
+    chunkGapSec: { easy: 0.25, hard: 0.1, expert: 0.06 } as Record<PhaseId, number>,
+    candiesPerLine: { easy: 3, hard: 2, expert: 4 } as Record<PhaseId, number>,
     /** Tỷ lệ hàng có kẹo, rải đều (không ngẫu nhiên) để lượt nào cũng có lượng kẹo tương đương. */
-    lineRate: { easy: 1, hard: 0.7, expert: 0.7 } as Record<PhaseId, number>,
+    lineRate: { easy: 1, hard: 0.2, expert: 1 } as Record<PhaseId, number>,
     candySpacingSec: 0.15,
     /** Cụm dạy thao tác, luôn xuất hiện theo thứ tự này ở đầu lượt. */
     intro: ['intro-line', 'intro-side', 'intro-jump', 'intro-slide'],
@@ -141,7 +151,7 @@ export const GAME_CONFIG = {
   /** Tham số cho hàm kiểm tra "luôn có đường né" – tính theo khả năng của người chơi bình thường. */
   safety: {
     /** Thời gian tối thiểu giữa hai hàng vật cản, kể cả khi người chơi vừa được tăng tốc. */
-    minReactionSec: 0.78,
+    minReactionSec: 0.58,
     laneStepSec: 0.3,
     jumpToJumpSec: 0.72,
     jumpToSlideSec: 0.5,
@@ -157,7 +167,7 @@ export const GAME_CONFIG = {
   /** Thư viện cụm vật cản. Trái/phải được lật gương ngẫu nhiên khi ghép. */
   patterns: [
     // ---- Dạy thao tác ----
-    { id: 'intro-line', phases: [], weight: 0, rows: [{ o: '...', c: '.o.' }, { o: '...', c: '.o.', gap: 0.55 }] },
+    { id: 'intro-line', phases: [], weight: 0, rows: [{ o: '...', c: '.o.' }, { o: '...', c: '.o.', gap: 0.55 }, { o: '...', c: '.o.', gap: 0.55 }] },
     { id: 'intro-side', phases: [], weight: 0, rows: [{ o: '.B.', c: 'o..' }, { o: '...', c: 'o..', gap: 0.6 }] },
     { id: 'intro-jump', phases: [], weight: 0, rows: [{ o: '.I.', c: 'oao' }, { o: '...', c: '.o.', gap: 0.7 }] },
     { id: 'intro-slide', phases: [], weight: 0, rows: [{ o: '.K.', c: 'ooo' }, { o: '...', c: '.o.', gap: 0.7 }] },
@@ -172,7 +182,7 @@ export const GAME_CONFIG = {
     { id: 'e-bar', phases: ['easy'], weight: 2, rows: [{ o: '..K', c: '.oo' }, { o: '...', c: '.o.', gap: 0.8 }] },
     { id: 'e-two', phases: ['easy'], weight: 2, rows: [{ o: 'N.B', c: '.o.' }, { o: '...', c: '.o.', badge: 'g..', gap: 0.7 }] },
 
-    // ---- Khó: sau mốc 20 ----
+    // ---- Khó: từ phaseAt.hard ----
     { id: 'h-door', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'B.B', c: '.o.' }, { o: '.N.', c: 'o..', badge: '..g' }] },
     { id: 'h-zigzag', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'BN.', c: '..o' }, { o: '..B', c: '.o.' }, { o: '.I.', c: 'a..', badge: '..g' }] },
     { id: 'h-jump-slide', phases: ['hard', 'expert'], weight: 3, rows: [{ o: 'BIB', c: '.a.' }, { o: 'N.K', c: '..o' }] },
@@ -181,7 +191,7 @@ export const GAME_CONFIG = {
     { id: 'h-side-treat', phases: ['hard'], weight: 2, rows: [{ o: '.B.', c: 'o..' }, { o: 'I.N', c: 'a..' }] },
     { id: 'h-empty-run', phases: ['hard', 'expert'], weight: 1.5, rows: [{ o: 'N..', c: '.o.' }, { o: '...', c: '..o', badge: 'h..' }] },
 
-    // ---- Thử thách: sau mốc 50 ----
+    // ---- Thử thách: từ phaseAt.expert ----
     { id: 'x-slalom', phases: ['expert'], weight: 3, rows: [{ o: '.BB', c: 'o..' }, { o: 'B.N', c: '.o.' }, { o: 'NB.', c: '..o' }] },
     { id: 'x-bars', phases: ['expert'], weight: 2.5, rows: [{ o: 'KKB', c: 'o..' }, { o: 'BII', c: '..a' }] },
     { id: 'x-bait', phases: ['expert'], weight: 2.5, rows: [{ o: 'N.B', c: '.o.' }, { o: 'IBK', c: 'a..', badge: '..g' }] },

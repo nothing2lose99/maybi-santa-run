@@ -25,7 +25,15 @@ const Turns = ({ state }: { state: DayState }) => (
   </p>
 );
 
-export function StartScreen(p: { state: DayState; busy: boolean; onPlay(): void; onHowTo(): void; onBoxes(): void; onClaim(): void }) {
+/** Hết lượt: số lượt còn lại đứng trước, lời hẹn ngày mai đứng sau. */
+const OutOfTurns = ({ state }: { state: DayState }) => (
+  <>
+    <p class="sr-turns"><b>{vi.start.turnsLabel}</b>{Array.from({ length: state.turnsPerDay }, (_, i) => <i key={i} />)}</p>
+    <p class="sr-note strong">{vi.start.noTurns}</p>
+  </>
+);
+
+export function StartScreen(p: { state: DayState; busy: boolean; onPlay(): void; onHowTo(): void; onGifts(): void }) {
   const { state } = p;
   const canPlay = state.turnsLeft > 0;
   return (
@@ -33,13 +41,12 @@ export function StartScreen(p: { state: DayState; busy: boolean; onPlay(): void;
       <header>{LOGO_URL ? <img class="sr-logo" src={LOGO_URL} alt={vi.title.by} /> : <p class="sr-brand">{vi.title.by}</p>}<Title top={vi.title.top} main={vi.title.main} /></header>
       <div class="sr-start-panel">
         {canPlay
-          ? <button class="sr-btn big" type="button" disabled={p.busy} onClick={p.onPlay}>{vi.start.play}</button>
-          : <p class="sr-note strong">{vi.start.noTurns}</p>}
-        <Turns state={state} />
-        {state.claim
-          ? <button class="sr-link" type="button" onClick={p.onClaim}>{vi.start.claimed}. {vi.start.viewClaim}</button>
-          : state.boxes.length > 0 && <button class="sr-btn soft" type="button" onClick={p.onBoxes}>{vi.start.myBoxes(state.boxes.length)}</button>}
-        <button class="sr-link" type="button" onClick={p.onHowTo}>{vi.start.howTo}</button>
+          ? <><button class="sr-btn big" type="button" disabled={p.busy} onClick={p.onPlay}>{vi.start.play}</button><Turns state={state} /></>
+          : <OutOfTurns state={state} />}
+        <div class="sr-start-more">
+          <button class="sr-btn soft small" type="button" disabled={p.busy} onClick={p.onHowTo}>{vi.start.howTo}</button>
+          {state.turnsLeft < state.turnsPerDay && <button class="sr-btn soft small" type="button" disabled={p.busy} onClick={p.onGifts}>{vi.start.viewGifts}</button>}
+        </div>
       </div>
     </div>
   );
@@ -86,21 +93,13 @@ export function DeadPopup(p: { state: DayState; collected: number; busy: boolean
         <p class="sr-note">{note(LIVES, p.collected)}</p>
         {state.turnsLeft > 0
           ? <><Turns state={state} /><button class="sr-btn big" type="button" disabled={p.busy} onClick={p.onPlay}>{vi.result.playAgain}</button></>
-          : <p class="sr-note strong">{vi.start.noTurns}</p>}
+          : <OutOfTurns state={state} />}
         {!state.claim && state.boxes.length > 0 && <button class="sr-btn soft" type="button" onClick={p.onBoxes}>{vi.start.myBoxes(state.boxes.length)}</button>}
         <button class="sr-link" type="button" onClick={p.onHome}>{vi.result.home}</button>
       </div>
     </div>
   );
 }
-
-const Scores = ({ state, run }: { state: DayState; run: number | null }) => (
-  <p class="sr-sub">
-    {run !== null && run !== state.bestCandies && <>{vi.result.thisRun(run)} · </>}
-    {run !== null && run === state.bestCandies ? vi.result.candies(run) : vi.result.best(state.bestCandies)}
-    {' · '}{vi.result.turns(state.turnsLeft)}
-  </p>
-);
 
 /** Dưới 20 kẹo, hoặc chơi tiếp sau khi đã chốt thưởng. */
 export function ResultScreen(p: { state: DayState; run: number; busy: boolean; onPlay(): void; onHome(): void; onClaim(): void }) {
@@ -120,7 +119,7 @@ export function ResultScreen(p: { state: DayState; run: number; busy: boolean; o
 }
 
 export function BoxesScreen(p: {
-  state: DayState; run: number | null; added: number; busy: boolean;
+  state: DayState; added: number; busy: boolean;
   onOpen(i: number): Promise<void>; onPlay(): void; onClaim(t: ClaimType): void; onHome(): void;
 }) {
   const { state } = p;
@@ -140,7 +139,6 @@ export function BoxesScreen(p: {
   return (
     <Sheet label={title} tall>
       <h2>{title}</h2>
-      <Scores state={state} run={p.run} />
       {p.added > 0 && state.boxes.length > p.added && !done && <p class="sr-chip">{vi.boxes.added(p.added)}</p>}
       <div class={`sr-boxes n${state.boxes.length}`}>
         {state.boxes.map((b) => b.gift

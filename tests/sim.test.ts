@@ -3,6 +3,7 @@ import { GAME_CONFIG as C } from '../shared/game.config.ts';
 import { createRng } from '../shared/rng.ts';
 import { PERFECT_BOT, playWithBot, randomFirstTimer } from '../shared/sim/bot.ts';
 import { JUMP, LEFT, replayRun, RIGHT, RunSim, RUN_TICKS, SLIDE } from '../shared/sim/run-sim.ts';
+import { boxesForCandies } from '../shared/rules.ts';
 import { hasSafePath } from '../shared/sim/safety.ts';
 
 describe('luật luôn có đường né', () => {
@@ -25,12 +26,15 @@ describe('luật luôn có đường né', () => {
     }
   });
 
-  it('bot hoàn hảo chạy hết lượt không va chạm và luôn vượt mốc 70', () => {
+  it('bot hoàn hảo chạy hết lượt không va chạm, luôn qua mốc 20 và mốc 70 vẫn với tới được', () => {
+    let top = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const sim = playWithBot(seed * 7919, PERFECT_BOT);
       expect(sim.hits, `seed ${seed}`).toBe(0);
-      expect(sim.candies, `seed ${seed}`).toBeGreaterThanOrEqual(70);
+      expect(sim.candies, `seed ${seed}`).toBeGreaterThanOrEqual(20);
+      if (sim.candies >= 70) top++;
     }
+    expect(top).toBeGreaterThan(0);
   });
 
   it('thời gian thực tế giữa hai hàng vật cản không dưới mức phản ứng tối thiểu', () => {
@@ -56,17 +60,41 @@ describe('luật luôn có đường né', () => {
 });
 
 describe('kẹo và độ khó', () => {
-  // Đo riêng lượng kẹo trên đường, không tính luật mạng (lives = 0). Tỷ lệ thắng khi có luật mạng: npm run playtest.
-  it('mỗi lượt có ≥ 90 kẹo có thể gom; ≥ 95% người chơi giả lập đạt 20 ở lượt đầu', () => {
+  it('người chơi giả lập, tốt nhất trong ngày: khoảng 95% được 1 quà · 4% được 2 quà · 1% được 3 quà', () => {
     const rng = createRng(99);
-    let ok = 0;
-    const N = 500;
+    const N = 2000;
+    const share = [0, 0, 0, 0];
     for (let i = 0; i < N; i++) {
-      const sim = playWithBot(Math.floor(rng() * 2 ** 32), randomFirstTimer(rng), undefined, 0);
-      if (sim.candies >= 20) ok++;
-      expect(sim.spawner.collectible).toBeGreaterThanOrEqual(90);
+      const who = randomFirstTimer(rng);
+      let best = 0;
+      for (let t = 0; t < C.run.turnsPerDay; t++) best = Math.max(best, playWithBot(Math.floor(rng() * 2 ** 32), who).score);
+      share[boxesForCandies(best)] += 100 / N;
     }
-    expect(ok / N).toBeGreaterThanOrEqual(0.95);
+    expect(share[0]).toBeLessThan(1);
+    expect(share[1]).toBeGreaterThan(92);
+    expect(share[1]).toBeLessThan(97);
+    expect(share[2]).toBeGreaterThan(2.5);
+    expect(share[2]).toBeLessThan(6);
+    expect(share[3]).toBeGreaterThan(0.1);
+    expect(share[3]).toBeLessThan(2);
+  });
+
+  it('nhặt đủ mọi viên trong một hàng kẹo ở cả ba làn, kể cả ở tốc độ cao nhất', () => {
+    for (const lane of [0, 1, 2]) {
+      const s = new RunSim(1);
+      const { candies, obstacles, badges } = s.spawner;
+      candies.length = obstacles.length = badges.length = 0;
+      s.candies = C.phaseAt.expert;
+      s.speed = C.speed.expert;
+      s.lane = lane;
+      for (let i = 0; i < 60; i++) s.step(); // ổn định làn trước khi tới hàng kẹo
+      candies.length = obstacles.length = badges.length = 0;
+      const n = C.spawner.candiesPerLine.expert;
+      for (let l = 0; l < 3; l++) for (let i = 0; i < n; i++) candies.push({ id: candies.length, lane: l, d: s.dist + 20 + i * C.spawner.candySpacingSec * C.speed.expert, y: C.candy.height, taken: false });
+      const line = candies.slice(lane * n, lane * n + n);
+      for (let i = 0; i < 90; i++) { obstacles.length = 0; s.step(); }
+      expect(line.every((c) => c.taken), `làn ${lane}`).toBe(true);
+    }
   });
 });
 

@@ -3,6 +3,8 @@ import type { Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { GAME_CONFIG } from '../shared/game.config.ts';
 import { PERFECT_BOT, playWithBot } from '../shared/sim/bot.ts';
+import { boxesForCandies } from '../shared/rules.ts';
+import { replayRun, RUN_TICKS } from '../shared/sim/run-sim.ts';
 import { createApp, type AppOptions } from '../server/app.ts';
 import { SqliteOrderMatcher } from '../server/order-matcher.ts';
 import type { SheetRow } from '../server/sheet-sync.ts';
@@ -11,10 +13,14 @@ import { FixedVoucherProvider, PoolVoucherProvider, type VoucherSender } from '.
 
 let now: number, server: Server, base: string, repo: SqliteRepo, ctx: ReturnType<typeof createApp>;
 const DEV = 'test-device-0000001';
+/** Không phải đường chạy nào cũng đủ kẹo cho 3 hộp: cố định một đường mà bot hoàn hảo đạt mốc cao nhất. */
+let seed = 1;
+while (playWithBot(seed, PERFECT_BOT).score < GAME_CONFIG.milestones.at(-1)!.candies) seed++;
+const random = () => seed / 2 ** 32;
 
 async function boot(over: Partial<AppOptions> = {}) {
   repo = new SqliteRepo(':memory:');
-  ctx = createApp({ repo, provider: new FixedVoucherProvider(), sender: { send: async () => ({ ok: true }) }, now: () => now, allowedOrigins: ['https://maybi.com'], ...over });
+  ctx = createApp({ repo, provider: new FixedVoucherProvider(), sender: { send: async () => ({ ok: true }) }, now: () => now, random, allowedOrigins: ['https://maybi.com'], ...over });
   server = await new Promise((r) => { const s = ctx.app.listen(0, () => r(s)); });
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
 }
@@ -55,13 +61,16 @@ describe('API', () => {
     expect(res.body.candies).toBeLessThan(70);
   });
 
-  it('hết mạng: lượt bị trừ, không được hộp nào dù client báo đủ kẹo; chơi lại thắng thì vẫn có hộp', async () => {
+  it('hết mạng: lượt bị trừ, chỉ tính số kẹo server tự chấm; hộp đã có giữ nguyên', async () => {
     await boot();
-    const dead = (await playRun((b) => ({ ...b, candies: 80, inputs: [] }))).res.body; // đứng yên → va 3 lần
-    expect(dead).toMatchObject({ candies: 0, newBoxes: 0, state: { turnsLeft: 2, boxes: [] } });
-    expect((await playRun()).res.body).toMatchObject({ newBoxes: 3, state: { turnsLeft: 1 } });
-    // Thua sau khi đã có hộp: hộp cũ giữ nguyên
-    expect((await playRun((b) => ({ ...b, inputs: [] }))).res.body).toMatchObject({ candies: 0, state: { turnsLeft: 0, boxes: [{}, {}, {}] } });
+    const idle = replayRun(seed, [])!; // đứng yên → va 3 lần
+    expect(idle.ticks).toBeLessThan(RUN_TICKS);
+    const boxes = boxesForCandies(idle.candies);
+    expect(boxes).toBeLessThan(3);
+    const dead = (await playRun((b) => ({ ...b, candies: 80, inputs: [] }))).res.body;
+    expect(dead).toMatchObject({ candies: idle.candies, newBoxes: boxes, state: { turnsLeft: 2 } });
+    expect((await playRun()).res.body).toMatchObject({ newBoxes: 3 - boxes, state: { turnsLeft: 1 } });
+    expect((await playRun((b) => ({ ...b, inputs: [] }))).res.body).toMatchObject({ newBoxes: 0, state: { turnsLeft: 0, boxes: [{}, {}, {}] } });
   });
 
   it('nộp kết quả quá sớm hoặc log hỏng bị từ chối', async () => {
@@ -126,7 +135,7 @@ describe('voucher', () => {
     await boot();
     const pool = new PoolVoucherProvider(repo);
     await new Promise((r) => server.close(r));
-    ctx = createApp({ repo, provider: pool, sender: { send: async () => ({ ok: true }) }, now: () => now });
+    ctx = createApp({ repo, provider: pool, sender: { send: async () => ({ ok: true }) }, now: () => now, random });
     server = await new Promise((r) => { const s = ctx.app.listen(0, () => r(s)); });
     base = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
     expect(await claimVoucher()).toMatchObject({ status: 503, body: { error: 'VOUCHER_UNAVAILABLE' } });

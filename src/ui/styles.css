@@ -54,7 +54,9 @@
 .sr-turns i { width: 10px; height: 10px; border-radius: 50%; background: #dcc5b6; }
 .sr-turns i.on { background: #2f9e5b; }
 .sr-turns span { margin-left: 5px; }
-.sr-start-panel .sr-link { padding-block: 4px; }
+.sr-turns b { margin-right: 5px; }
+.sr-start-more { display: flex; justify-content: center; gap: 8px; width: 100%; padding-bottom: 8px; }
+.sr-start-more .sr-btn { flex: 0 1 148px; }
 
 /* ---------- Bảng nội dung ---------- */
 .sr-sheet { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; max-height: calc(100% - var(--top) - 64px); overflow: auto; overscroll-behavior: contain; touch-action: pan-y; border-radius: 34px 34px 0 0; background: var(--cream); outline: 0; animation: sr-rise 0.36s cubic-bezier(0.2, 0.9, 0.3, 1) both; scrollbar-width: none; }
@@ -144,13 +146,15 @@
 .sr-hud { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: #fff; contain: layout style; }
 /* Lúc vẽ thử: nằm trên màn tải nhưng mắt thường không thấy */
 .sr-hud.warm { z-index: 22; opacity: 0.012; }
-.sr-hud-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: calc(var(--top) + 10px) 10px 0; }
-.sr-lives { display: flex; align-items: center; gap: 4px; height: 44px; margin-right: auto; padding: 0 12px; border-radius: 99px; background: rgb(22 33 88 / 0.72); }
+/* Hàng trên: tim – logo – đồng hồ và tạm dừng. Hai cột bên rộng bằng nhau nên logo luôn nằm chính giữa. Bộ đếm kẹo chiếm trọn hàng dưới. */
+.sr-hud-top { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; padding: calc(var(--top) + 10px) 10px 0; }
+.sr-hud-logo { grid-area: 1 / 2; display: block; width: clamp(64px, 100cqw - 250px, 150px); height: auto; filter: drop-shadow(0 1px 3px rgb(20 30 80 / 0.7)); }
+.sr-hud-right { grid-area: 1 / 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.sr-lives { grid-area: 1 / 1; justify-self: start; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border-radius: 99px; background: rgb(22 33 88 / 0.72); }
 .sr-lives span { position: relative; width: 25px; height: 23px; }
 .sr-lives svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .sr-lives [data-heart] { will-change: transform, opacity; }
-/* Hàng trên: tim – đồng hồ – tạm dừng. Bộ đếm kẹo chiếm trọn hàng dưới. */
-.sr-counter { order: 1; flex: 1 0 100%; min-width: 0; padding: 6px 10px 10px 8px; border-radius: 20px; background: rgb(22 33 88 / 0.72); transform-origin: 20% 50%; }
+.sr-counter { grid-area: 2 / 1 / auto / -1; min-width: 0; padding: 6px 10px 10px 8px; border-radius: 20px; background: rgb(22 33 88 / 0.72); transform-origin: 20% 50%; }
 .sr-counter-row { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
 .sr-counter svg { flex: none; width: 27px; align-self: center; margin-right: 1px; }
 .sr-counter b { display: inline-block; min-width: 0.6em; font: 800 26px/1.15 'Baloo 2', sans-serif; font-variant-numeric: tabular-nums; }

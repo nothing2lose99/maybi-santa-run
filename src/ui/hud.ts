@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../../shared/game.config.ts';
 import { boxesForCandies, nextMilestone } from '../../shared/rules.ts';
+import { LOGO_URL } from '../config/images.ts';
 import { vi } from '../i18n/vi.ts';
 import { HEART_PATH } from './icons.tsx';
 
@@ -40,6 +41,7 @@ export class Hud {
     el.innerHTML = `
       <div class="sr-hud-top">
         <div class="sr-lives" role="img"${LIVES > 0 ? '' : ' hidden'}>${heart.repeat(LIVES)}</div>
+        ${LOGO_URL ? `<img class="sr-hud-logo" src="${LOGO_URL}" alt="${vi.title.by}">` : ''}
         <div class="sr-counter">
           <div class="sr-counter-row">
             <svg viewBox="0 0 40 28" aria-hidden="true"><path d="M11 14 1 5q3 9 0 18zM29 14l10-9q-3 9 0 18z" fill="#ff9aa8" stroke="#8b1e30" stroke-width="1.6"/><circle cx="20" cy="14" r="11" fill="#fff" stroke="#8b1e30" stroke-width="1.6"/><path d="M20 3.6A10.4 10.4 0 0 1 30.4 14H20zM20 24.4A10.4 10.4 0 0 1 9.6 14H20z" fill="#ef3147"/></svg>
@@ -47,8 +49,10 @@ export class Hud {
           </div>
           <div class="sr-track"><div class="sr-track-fill" data-bar></div>${ticks}</div>
         </div>
-        <div class="sr-clock" role="timer" aria-label="${vi.hud.timeLabel}"><b data-time></b></div>
-        <button class="sr-round sr-pause" type="button" aria-label="${vi.hud.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button>
+        <div class="sr-hud-right">
+          <div class="sr-clock" role="timer" aria-label="${vi.hud.timeLabel}"><b data-time></b></div>
+          <button class="sr-round sr-pause" type="button" aria-label="${vi.hud.pause}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg></button>
+        </div>
       </div>
       <div class="sr-toast" role="status"><b></b><span></span></div>
       <div class="sr-plus" aria-hidden="true">${vi.hud.badge}</div>

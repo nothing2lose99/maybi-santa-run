@@ -22,6 +22,8 @@ export interface AppOptions {
   trustProxy?: boolean;
   gifts?: Gift[];
   now?: () => number;
+  /** Số ngẫu nhiên [0, 1) cho đường chạy và quà. Chỉ thay trong test. */
+  random?: () => number;
   /** Số request/phút cho mỗi IP. Nhiều khách có thể chung IP (wifi quán, mạng di động) nên không đặt quá thấp. */
   ratePerMinute?: number;
 }
@@ -37,7 +39,7 @@ export function createApp(o: AppOptions) {
   const now = o.now ?? Date.now;
   const core = new RewardCore({
     repo: o.repo, gifts: o.gifts ?? GIFTS, now, newId: randomUUID,
-    random: () => randomInt(2 ** 32) / 2 ** 32,
+    random: o.random ?? (() => randomInt(2 ** 32) / 2 ** 32),
     issueVoucherCode: (id) => o.provider.issue(id), showVoucherCode: o.showVoucherCode ?? true,
   });
   const outbox = new VoucherOutbox(o.repo, o.sender);

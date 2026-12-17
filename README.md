@@ -1,4 +1,4 @@
-# Santa's Christmas Run · MAYBI
+# Santa Gom Kẹo · MAYBI
 
 Web minigame chạy 3 làn: né chướng ngại vật, gom kẹo, khui 1–3 hộp quà. Ưu tiên điện thoại, màn hình dọc.
 
@@ -24,7 +24,7 @@ Mở cùng địa chỉ bằng điện thoại chung Wi-Fi (Vite in sẵn địa
 | `npm run build:demo` | Bản demo tĩnh vào `dist-demo/` |
 | `npm run sheet:check` | Gửi một dòng thử sang Google Sheet |
 | `npm test` | Unit test và test API |
-| `npm run playtest -- 1000` | Mô phỏng 1000 lượt, báo tỷ lệ đạt 20/50/70 kẹo |
+| `npm run playtest -- 1000` | Mô phỏng 1000 lượt, báo tỷ lệ đạt 20/50/70 kẹo và số quà mỗi người trong ngày |
 
 ### Chế độ debug
 
@@ -43,7 +43,7 @@ Chạy `npm run build` rồi đặt thư mục `dist/` lên hosting hoặc CDN.
 **Cách 1 – iframe.** CSS và JS tách hẳn khỏi website:
 
 ```html
-<iframe src="https://game.example.com/" title="Santa's Christmas Run" allow="autoplay; vibrate; clipboard-write"
+<iframe src="https://game.example.com/" title="Santa Gom Kẹo" allow="autoplay; vibrate; clipboard-write"
         style="width:100%;height:min(820px,92svh);border:0"></iframe>
 ```
 
@@ -76,10 +76,13 @@ Nếu iframe khác tên miền với website, Safari tách riêng hoặc chặn 
 
 Sửa `shared/game.config.ts`, tăng `version`, rồi chạy `npm test` và `npm run playtest`.
 
-- Nhiều hoặc ít kẹo ở đoạn khó: `spawner.lineRate` (tác động mạnh nhất tới mốc 50 và 70).
+Mục tiêu đang đặt, tính theo kết quả cao nhất trong ngày của mỗi người: **95% được 1 quà, 4% được 2 quà, 1% được 3 quà**. `npm test` sẽ báo lỗi nếu người chơi giả lập lệch xa tỷ lệ này. Đây là mô hình giả định, không phải khách thật: sau vài ngày mở game, hãy đối chiếu với số hộp thực tế rồi chỉnh lại.
+
+- Tỷ lệ 2 quà: `spawner.lineRate.hard` (kẹo ở đoạn khó).
+- Tỷ lệ 3 quà: `phaseAt.expert` (số kẹo bắt đầu đoạn cuối dày kẹo). Rất nhạy: tăng 1 là gần như không còn ai đạt, giảm 1 là tăng mạnh.
 - Vật cản dày hoặc thưa: `spawner.rowGapSec`, tính bằng giây nên vẫn đúng khi tăng tốc.
 - Số mạng mỗi lượt: `collision.lives` (đang để 3; `0` là không giới hạn).
-- Hết mạng có mất kẹo của lượt không: `collision.keepCandiesOnDeath` (đang để `false`, tức là lượt đó không được tính).
+- Hết mạng có mất kẹo của lượt không: `collision.keepCandiesOnDeath` (đang để `true`, tức là kẹo đã gom vẫn được tính; để `false` thì nhiều người sẽ không có quà nào).
 
 Frontend và server phải được deploy cùng phiên bản config. Trình duyệt còn giữ bản cũ sẽ được mời tải lại trang và không mất lượt.
 
@@ -97,10 +100,20 @@ Thả file vào thư mục, game tự nhận, không phải sửa code:
 
 | File | Dùng cho |
 |---|---|
-| `src/assets/logo.png` (hoặc `.svg`, `.webp`, `.jpg`) | Logo ở màn hình bắt đầu. Nên dùng nền trong suốt, màu sáng |
+| `src/assets/logo.png` (hoặc `.svg`, `.webp`, `.jpg`) | Logo ở màn hình bắt đầu và giữa cạnh trên màn chơi. Nên dùng nền trong suốt, màu sáng |
 | `src/assets/gifts/gift-01.jpg` … `gift-12.jpg` | Ảnh 12 mẫu quà. Mã từng mẫu ở `src/assets/gifts/DANH-SACH.txt`. Nên dùng ảnh dọc 3:4, khoảng 600x800, dưới 150 KB |
 
 Thêm ảnh xong phải chạy lại `npm run build`. Mẫu chưa có ảnh vẫn dùng tranh minh hoạ. Khi đã đủ ảnh, đổi `"image": "TODO(MAYBI)"` thành `"image": null` trong `shared/gifts.config.json` để server không còn nhắc mục này.
+
+### Âm thanh
+
+| File trong `src/assets/sounds/` | Khi nào phát |
+|---|---|
+| `play-button.mp3` | Bấm CHƠI NGAY ở màn hình bắt đầu |
+| `unbox.mp3` | Bấm khui hộp |
+| `gift-appear.mp3` | Quà hiện ra |
+
+Muốn đổi tiếng thì ghi đè đúng tên file. Nhạc nền (màn bắt đầu: "Deck the Halls", trong lượt: "Jingle Bells") được tổng hợp trong `src/game/audio.ts`. Trình duyệt chặn tiếng khi khách chưa chạm màn hình, nên nhạc màn bắt đầu có thể chỉ kêu từ lần chạm đầu tiên.
 
 ### Khai báo quà
 
@@ -193,7 +206,7 @@ Lưu ý:
 ## TODO(MAYBI): cần chốt trước khi mở game
 
 1. Mã `K7X9P2M4` phải được tạo trên Haravan, kèm giới hạn lượt dùng vì mọi khách dùng chung một mã.
-2. Luật 3 mạng: số mạng và việc mất kẹo khi hết mạng, chốt sau khi playtest trên điện thoại.
+2. Luật 3 mạng và tỷ lệ quà 95/4/1: đo lại bằng người chơi thật trên điện thoại.
 3. Điều kiện đơn hàng để nhận quà và thời hạn giữ quà.
 4. Điều kiện dùng và hạn dùng voucher 50K.
 5. Với 12 mẫu quà: ảnh, link chính thức, biến thể, số lượng, trọng số.
@@ -205,7 +218,7 @@ Lưu ý:
 ## Giả định đã dùng
 
 - Lượt bị trừ ngay khi bắt đầu chạy; thoát giữa chừng vẫn mất lượt.
-- Hết 3 mạng thì lượt đó không được tính kẹo và vẫn bị trừ lượt; hộp quà từ lượt trước giữ nguyên.
+- Hết 3 mạng thì lượt kết thúc sớm, kẹo đã gom vẫn được tính; hộp quà từ lượt trước giữ nguyên.
 - Phải khui hết các hộp đang có mới được chốt thưởng.
 - Lượt vắt qua nửa đêm tính cho ngày bắt đầu, khách có 30 phút sau 00:00 để khui và chốt.
 - Mỗi thiết bị cũng chỉ chốt một lần mỗi ngày, ngoài giới hạn theo SĐT.
