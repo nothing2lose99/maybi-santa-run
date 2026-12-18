@@ -83,11 +83,13 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
     return () => engine.current?.dispose();
   }, []);
 
-  // ---------------------------------------------------------------- nhạc màn mở đầu
+  // ---------------------------------------------------------------- nhạc màn mở đầu và kết thúc
   useEffect(() => {
-    // Mở hướng dẫn từ màn mở đầu thì nhạc vẫn chạy tiếp
-    if (screen.id === 'start' || (screen.id === 'tutorial' && !screen.first)) audio.startMusic('menu');
-    else audio.stopMusic();
+    // Nhạc trong lượt do startRun bật lúc "GO!"; lúc đếm ngược thì im.
+    if (screen.id === 'run') return;
+    // Mở hướng dẫn từ màn mở đầu thì nhạc vẫn chạy tiếp; lần đầu chơi thì hướng dẫn dẫn thẳng vào lượt
+    if (screen.id === 'loading' || screen.id === 'fatal' || (screen.id === 'tutorial' && screen.first)) audio.stopMusic();
+    else audio.startMusic('menu');
   }, [screen]);
 
   // Trình duyệt chặn tiếng cho tới lần chạm đầu tiên: chạm vào bất kỳ đâu là nhạc bắt đầu.
@@ -176,15 +178,16 @@ export function App({ dataApi }: { dataApi: string | undefined }) {
           void wait(1250).then(() => finish({ runId: run.runId, ...r }, dead ? collected : null));
         },
       }, auto);
-      for (const n of ['3', '2', '1']) {
+      for (const [i, n] of ['3', '2', '1'].entries()) {
         // Bấm tạm dừng hoặc chuyển tab giữa lúc đếm ngược: đợi rồi đếm tiếp
         while (pausedRef.current) await wait(120);
         hud.current.bigText(n, 620);
-        audio.tick();
+        audio.countdown(i);
         await wait(620);
       }
       while (pausedRef.current) await wait(120);
       hud.current.bigText(vi.hud.go, 700);
+      audio.countdown(3);
       audio.startMusic('run');
       engine.current.go();
     } catch (e) {

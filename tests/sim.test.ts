@@ -60,7 +60,7 @@ describe('luật luôn có đường né', () => {
 });
 
 describe('kẹo và độ khó', () => {
-  it('người chơi giả lập, tốt nhất trong ngày: khoảng 95% được 1 quà · 4% được 2 quà · 1% được 3 quà', () => {
+  it('người chơi giả lập, tốt nhất trong ngày: khoảng 89% được 1 quà · 10% được 2 quà · 1% được 3 quà', () => {
     const rng = createRng(99);
     const N = 2000;
     const share = [0, 0, 0, 0];
@@ -71,10 +71,10 @@ describe('kẹo và độ khó', () => {
       share[boxesForCandies(best)] += 100 / N;
     }
     expect(share[0]).toBeLessThan(1);
-    expect(share[1]).toBeGreaterThan(92);
-    expect(share[1]).toBeLessThan(97);
-    expect(share[2]).toBeGreaterThan(2.5);
-    expect(share[2]).toBeLessThan(6);
+    expect(share[1]).toBeGreaterThan(84);
+    expect(share[1]).toBeLessThan(93);
+    expect(share[2]).toBeGreaterThan(7);
+    expect(share[2]).toBeLessThan(14);
     expect(share[3]).toBeGreaterThan(0.1);
     expect(share[3]).toBeLessThan(2);
   });

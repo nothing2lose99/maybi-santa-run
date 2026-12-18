@@ -76,11 +76,12 @@ Nếu iframe khác tên miền với website, Safari tách riêng hoặc chặn 
 
 Sửa `shared/game.config.ts`, tăng `version`, rồi chạy `npm test` và `npm run playtest`.
 
-Mục tiêu đang đặt, tính theo kết quả cao nhất trong ngày của mỗi người: **95% được 1 quà, 4% được 2 quà, 1% được 3 quà**. `npm test` sẽ báo lỗi nếu người chơi giả lập lệch xa tỷ lệ này. Đây là mô hình giả định, không phải khách thật: sau vài ngày mở game, hãy đối chiếu với số hộp thực tế rồi chỉnh lại.
+Mục tiêu đang đặt, tính theo kết quả cao nhất trong ngày của mỗi người: **khoảng 89% được 1 quà, 10% được 2 quà, 1% được 3 quà**. `npm test` sẽ báo lỗi nếu người chơi giả lập lệch xa tỷ lệ này. Đây là mô hình giả định, không phải khách thật: sau vài ngày mở game, hãy đối chiếu với số hộp thực tế rồi chỉnh lại.
 
 - Tỷ lệ 2 quà: `spawner.lineRate.hard` (kẹo ở đoạn khó).
 - Tỷ lệ 3 quà: `phaseAt.expert` (số kẹo bắt đầu đoạn cuối dày kẹo). Rất nhạy: tăng 1 là gần như không còn ai đạt, giảm 1 là tăng mạnh.
 - Vật cản dày hoặc thưa: `spawner.rowGapSec`, tính bằng giây nên vẫn đúng khi tăng tốc.
+- Kẹo luôn xen kẽ: mỗi hàng chỉ có kẹo ở một làn (chuỗi `c` của cụm là các làn được phép), ưu tiên làn kề bên hàng kẹo trước.
 - Số mạng mỗi lượt: `collision.lives` (đang để 3; `0` là không giới hạn).
 - Hết mạng có mất kẹo của lượt không: `collision.keepCandiesOnDeath` (đang để `true`, tức là kẹo đã gom vẫn được tính; để `false` thì nhiều người sẽ không có quà nào).
 

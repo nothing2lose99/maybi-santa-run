@@ -136,6 +136,7 @@ export class Spawner {
     this.lineCredit += S.lineRate[phase];
     const hasLine = this.lineCredit >= 1;
     if (hasLine) this.lineCredit -= 1;
+    const candyLane = hasLine ? this.pickCandyLane(row.c, info.badgeLane) : -1;
 
     for (let lane = 0; lane < 3; lane++) {
       const cell = row.o[lane] as Cell;
@@ -145,7 +146,7 @@ export class Spawner {
         this.sink?.obstacle(o);
       }
       const kind = row.c?.[lane] ?? '.';
-      if (!hasLine || kind === '.' || lane === info.badgeLane) continue;
+      if (lane !== candyLane) continue;
       const n = S.candiesPerLine[phase];
       for (let i = 0; i < n; i++) {
         const t = (i - (n - 1) / 2) * S.candySpacingSec;
@@ -161,6 +162,20 @@ export class Spawner {
     this.collectible += Math.max(...info.candies.map((n, l) => n * C.candy.value + (l === info.badgeLane ? C.badge.value : 0)));
     this.rows.push(info);
     if (row.o !== '...') this.pendingGap = 0;
+  }
+
+  /**
+   * Mỗi hàng chỉ có kẹo ở MỘT làn: kẹo nằm ngang hàng nhau thì người chơi chỉ lấy được một làn, phần còn lại là kẹo "ảo".
+   * Chuỗi `c` của cụm là các làn được phép. Ưu tiên làn KỀ BÊN hàng kẹo trước để kẹo chạy xen kẽ
+   * mà chỉ cần một lần vuốt; băng qua hai làn ngay lúc vật cản tới thì người chơi giỏi cũng không kịp.
+   */
+  private pickCandyLane(c: string | undefined, badgeLane: number): number {
+    const lanes = [0, 1, 2].filter((l) => (c?.[l] ?? '.') !== '.' && l !== badgeLane);
+    if (lanes.length <= 1) return lanes[0] ?? -1;
+    const rank = (l: number): number => [1, 0, 2][Math.abs(l - this.lastCandyLane)];
+    const best = Math.min(...lanes.map(rank));
+    const pool = lanes.filter((l) => rank(l) === best);
+    return pool[Math.floor(this.rng() * pool.length)];
   }
 
   private rollBadge(d: number, v: number): boolean {
